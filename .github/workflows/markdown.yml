@@ -44,4 +44,4 @@ permissions:
 
 jobs:
   markdown:
-    uses: larry0x/tools/.github/workflows/markdown.yml@d5d63c88483fc2809c336b26cfcfff9f01812269
+    uses: larry0x/tools/.github/workflows/markdown.yml@5c09f1495e148c90c11f7ebe9b05d5782ddba88d
