@@ -1,6 +1,6 @@
-# libraries
+# monorepo
 
-Monorepo of my open source libraries.
+All my public projects.
 
 ## License
 

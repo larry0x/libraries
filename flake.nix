@@ -1,23 +1,15 @@
 {
-  description = "Content-addressed file store with a database catalog";
+  description = "Public projects, and the configuration files and justfile recipes shared by all repositories";
 
+  # The functions in lib take each repository's own `pkgs`, so a repository that
+  # sets `inputs.tools.inputs.nixpkgs.follows = "nixpkgs"` pins one nixpkgs, and
+  # its own flake.lock decides every tool version.
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-
-    # The shared configuration files, justfile recipes, and tools. `just
-    # sync-tools` copies the files in at the version flake.lock pins.
-    tools = {
-      url = "github:larry0x/tools";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
-    {
-      self,
-      nixpkgs,
-      tools,
-    }:
+    { self, nixpkgs }:
     let
       # nixpkgs is the single source of truth for the Rust toolchain: the
       # devShell and CI both take it from here. CI runs on x86_64-linux;
@@ -28,40 +20,14 @@
       ];
 
       forEachSystem = f: nixpkgs.lib.genAttrs systems f;
-
-      # The files this repository takes from the tools repository. It has no
-      # recipes of its own, so the base justfile is its justfile.
-      toolsFiles = [
-        ".editorconfig"
-        ".gitignore"
-        ".markdownlint-cli2.yaml"
-        ".yamlfmt.yaml"
-        ".yamllint.yaml"
-        "clippy.toml"
-        "justfile"
-        "rustfmt.toml"
-        "tombi.toml"
-      ];
     in
     {
-      # Fails while a file taken from the tools repository differs from the
-      # pinned version, or a workflow calls the tools repository at another
-      # commit.
-      checks = forEachSystem (system: {
-        tools = tools.lib.check {
-          pkgs = nixpkgs.legacyPackages.${system};
-          src = self;
-          files = toolsFiles;
-        };
-      });
-
-      # `just sync-tools` runs this, to copy the files in and pin the calls.
-      apps = forEachSystem (system: {
-        sync-tools = tools.lib.sync {
-          pkgs = nixpkgs.legacyPackages.${system};
-          files = toolsFiles;
-        };
-      });
+      # The functions other repositories call to take files from this one. The
+      # shared files are the ones at the root, which this repository uses too.
+      lib = import ./tools/lib.nix {
+        root = self.outPath;
+        rev = self.rev or null;
+      };
 
       # A library has no package of its own: an app builds it from source as
       # a cargo dependency.
@@ -74,10 +40,10 @@
         in
         {
           default = pkgs.mkShell {
-            # just, and the formatters and linters for Nix, TOML, YAML, and
-            # Markdown, come from the tools repository, at the versions of
-            # the nixpkgs pinned here.
-            packages = tools.lib.packages pkgs ++ [
+            packages = self.lib.packages pkgs ++ [
+              # biome.json and tsconfig.json are JSON, which Biome checks.
+              pkgs.biome
+
               # The Rust toolchain: four packages built from one rustc
               # release, so their versions cannot skew; bump with
               # `just bump-tools`. cargo does not pull in the compiler by

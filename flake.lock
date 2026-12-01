@@ -18,28 +18,7 @@
     },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs",
-        "tools": "tools"
-      }
-    },
-    "tools": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795949837,
-        "narHash": "sha256-Bws/7Byz6MRyp5a8cdyHhQ3ev4V12VPQtepA/o739lo=",
-        "owner": "larry0x",
-        "repo": "tools",
-        "rev": "5c09f1495e148c90c11f7ebe9b05d5782ddba88d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "larry0x",
-        "repo": "tools",
-        "type": "github"
+        "nixpkgs": "nixpkgs"
       }
     }
   },
