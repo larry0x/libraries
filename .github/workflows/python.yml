@@ -2,22 +2,22 @@
 # which holds the triggers, with
 #
 #   jobs:
-#     nix:
-#       uses: larry0x/tools/.github/workflows/nix.yml@<commit>
+#     python:
+#       uses: larry0x/monorepo/.github/workflows/python.yml@<commit>
 #
 # A Forgejo repository calls it by URL, sets `runs-on`, without which
 # Forgejo creates no job, and passes inputs for its runners, which carry the
 # label `native` and have nix installed already:
 #
 #   jobs:
-#     nix:
+#     python:
 #       runs-on: native
-#       uses: https://github.com/larry0x/tools/.github/workflows/nix.yml@<commit>
+#       uses: https://github.com/larry0x/monorepo/.github/workflows/python.yml@<commit>
 #       with:
 #         runner: native
 #         install-nix: false
 
-name: Nix
+name: Python
 
 on:
   workflow_call:
@@ -68,8 +68,8 @@ jobs:
           sh "$installer" --daemon --yes --no-channel-add --nix-extra-conf-file "$RUNNER_TEMP/nix.conf"
           echo /nix/var/nix/profiles/default/bin >> "$GITHUB_PATH"
 
-      - name: just fmt-check-nix
-        run: nix develop --command just fmt-check-nix
+      - name: just fmt-check-python
+        run: nix develop --command just fmt-check-python
 
   lint-test:
     name: Lint + Test
@@ -101,8 +101,8 @@ jobs:
           sh "$installer" --daemon --yes --no-channel-add --nix-extra-conf-file "$RUNNER_TEMP/nix.conf"
           echo /nix/var/nix/profiles/default/bin >> "$GITHUB_PATH"
 
-      - name: just lint-nix
-        run: nix develop --command just lint-nix
+      - name: just lint-python
+        run: nix develop --command just lint-python
 
-      - name: just test-nix
-        run: nix develop --command just test-nix
+      - name: just test-python
+        run: nix develop --command just test-python

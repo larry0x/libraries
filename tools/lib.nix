@@ -54,11 +54,11 @@ let
   # `uses` calls a workflow; a step's names an action. The value is read
   # from the YAML, so the punctuation around it, such as the braces of a
   # flow mapping, is never taken for part of it.
-  workflowPath = "larry0x/tools/.github/workflows/";
+  workflowPath = "larry0x/monorepo/.github/workflows/";
 
   # A yq program that prints every such value in a workflow file, one per
   # line.
-  listCalls = ''.jobs // {} | .[] | .uses // "" | select(test("larry0x/tools/\\.github/workflows/"))'';
+  listCalls = ''.jobs // {} | .[] | .uses // "" | select(test("larry0x/monorepo/\\.github/workflows/"))'';
 
   # The folders that hold a repository's CI workflows.
   workflowDirs = ".github/workflows .forgejo/workflows";
@@ -118,7 +118,7 @@ in
         if builtins.pathExists "${src}/${f.to}" then
           ''
             if ! diff -u '${root}/${f.from}' '${src}/${f.to}'; then
-              echo '${f.to} differs from ${f.from} in the tools repository.'
+              echo '${f.to} differs from ${f.from} in the monorepo repository.'
               status=1
             fi
           ''
@@ -152,7 +152,7 @@ in
       if [ -d '${src}/.forgejo/workflows' ]; then
         for file in '${src}'/.forgejo/workflows/*.y*ml; do
           [ -f "$file" ] || continue
-          jobs=$(yq -r '.jobs // {} | to_entries[] | select((.value.uses // "") | test("larry0x/tools/")) | select(.value["runs-on"] == null) | .key' "$file")
+          jobs=$(yq -r '.jobs // {} | to_entries[] | select((.value.uses // "") | test("larry0x/monorepo/")) | select(.value["runs-on"] == null) | .key' "$file")
           for job in $jobs; do
             echo ".forgejo/workflows/$(basename "$file"): job $job calls a tools workflow without runs-on, so Forgejo would create no job for it."
             status=1

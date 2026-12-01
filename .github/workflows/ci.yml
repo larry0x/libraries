@@ -24,6 +24,9 @@ jobs:
   nix:
     uses: ./.github/workflows/nix.yml
 
+  rust:
+    uses: ./.github/workflows/rust.yml
+
   js:
     uses: ./.github/workflows/js.yml
 

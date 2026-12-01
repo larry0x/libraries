@@ -15,7 +15,7 @@ Configuration files and justfile recipes shared by my repositories, so a change 
      inputs = {
        nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
        tools = {
-         url = "github:larry0x/tools";
+         url = "github:larry0x/monorepo";
          inputs.nixpkgs.follows = "nixpkgs";
        };
      };
@@ -92,7 +92,7 @@ A GitHub repository writes the call as:
 ```yaml
 jobs:
   rust:
-    uses: larry0x/tools/.github/workflows/rust.yml@<commit>
+    uses: larry0x/monorepo/.github/workflows/rust.yml@<commit>
 ```
 
 A Forgejo repository writes it by URL, since the reusable workflows live on GitHub, and passes inputs for its runners, which carry the label `native` and have nix installed already:
@@ -101,7 +101,7 @@ A Forgejo repository writes it by URL, since the reusable workflows live on GitH
 jobs:
   rust:
     runs-on: native
-    uses: https://github.com/larry0x/tools/.github/workflows/rust.yml@<commit>
+    uses: https://github.com/larry0x/monorepo/.github/workflows/rust.yml@<commit>
     with:
       runner: native
       install-nix: false

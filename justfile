@@ -1,6 +1,6 @@
 # The routine recipes every repository shares: format, lint, test, and bump,
-# for every language any of the repositories uses. It comes from the tools
-# repository, https://github.com/larry0x/tools, and `just sync-tools`
+# for every language any of the repositories uses. It comes from the monorepo
+# repository, https://github.com/larry0x/monorepo, and `just sync-tools`
 # copies it in. `nix flake check` fails when the copy differs from the version
 # flake.lock pins, so change it there, not in the copy.
 #
@@ -83,7 +83,7 @@ test: test-nix test-rust test-lean test-python test-js
 # ----------------------------------- Tools ------------------------------------
 
 # Every input in flake.lock moves to its latest version at once: nixpkgs, and
-# with it every tool in the dev shell; the tools repository; and any other
+# with it every tool in the dev shell; the monorepo repository; and any other
 # input, such as nix-darwin or sops-nix. nix itself is not a tool out of the
 # dev shell, so the recipe does not enter one. sync-tools runs after the
 # body, so the new lock and the new copies land in the same commit.
@@ -100,9 +100,9 @@ bump-tools: && sync-tools
     echo "leanprover/lean4:v$(nix eval --raw --inputs-from . nixpkgs#lean4.version)" > lean-toolchain
   fi
 
-# A repository that takes files from the tools repository has the flake app
+# A repository that takes files from the monorepo repository has the flake app
 # sync-tools, which copies them in, and pins the repository's calls to the
-# reusable workflows. The tools repository itself has no such app, so there
+# reusable workflows. The monorepo repository itself has no such app, so there
 # the recipe does nothing. A flake without an `apps` output counts as having
 # no such app; any other error in evaluating the flake stops the recipe, and
 # shows. getFlake reads the working tree, as `nix run .#…` does, which takes
@@ -172,7 +172,7 @@ lint-nix:
 
 # nix itself is not a tool out of the dev shell, so this recipe does not
 # enter one. It evaluates every output for every system, and runs the flake's
-# checks, among them the one that the files copied from the tools
+# checks, among them the one that the files copied from the monorepo
 # repository are unchanged. Development happens on a Mac, so this is the
 # cheap way to catch a mistake specific to Linux.
 #

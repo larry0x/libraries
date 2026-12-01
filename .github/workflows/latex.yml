@@ -2,22 +2,22 @@
 # which holds the triggers, with
 #
 #   jobs:
-#     rust:
-#       uses: larry0x/tools/.github/workflows/rust.yml@<commit>
+#     latex:
+#       uses: larry0x/monorepo/.github/workflows/latex.yml@<commit>
 #
 # A Forgejo repository calls it by URL, sets `runs-on`, without which
 # Forgejo creates no job, and passes inputs for its runners, which carry the
 # label `native` and have nix installed already:
 #
 #   jobs:
-#     rust:
+#     latex:
 #       runs-on: native
-#       uses: https://github.com/larry0x/tools/.github/workflows/rust.yml@<commit>
+#       uses: https://github.com/larry0x/monorepo/.github/workflows/latex.yml@<commit>
 #       with:
 #         runner: native
 #         install-nix: false
 
-name: Rust
+name: LaTeX
 
 on:
   workflow_call:
@@ -68,11 +68,11 @@ jobs:
           sh "$installer" --daemon --yes --no-channel-add --nix-extra-conf-file "$RUNNER_TEMP/nix.conf"
           echo /nix/var/nix/profiles/default/bin >> "$GITHUB_PATH"
 
-      - name: just fmt-check-rust
-        run: nix develop --command just fmt-check-rust
+      - name: just fmt-check-latex
+        run: nix develop --command just fmt-check-latex
 
-  lint-test:
-    name: Lint + Test
+  lint:
+    name: Lint
     runs-on: ${{ inputs.runner }}
     steps:
       - name: Checkout sources
@@ -101,8 +101,5 @@ jobs:
           sh "$installer" --daemon --yes --no-channel-add --nix-extra-conf-file "$RUNNER_TEMP/nix.conf"
           echo /nix/var/nix/profiles/default/bin >> "$GITHUB_PATH"
 
-      - name: just lint-rust
-        run: nix develop --command just lint-rust
-
-      - name: just test-rust
-        run: nix develop --command just test-rust
+      - name: just lint-latex
+        run: nix develop --command just lint-latex

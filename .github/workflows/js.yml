@@ -2,22 +2,22 @@
 # which holds the triggers, with
 #
 #   jobs:
-#     latex:
-#       uses: larry0x/tools/.github/workflows/latex.yml@<commit>
+#     js:
+#       uses: larry0x/monorepo/.github/workflows/js.yml@<commit>
 #
 # A Forgejo repository calls it by URL, sets `runs-on`, without which
 # Forgejo creates no job, and passes inputs for its runners, which carry the
 # label `native` and have nix installed already:
 #
 #   jobs:
-#     latex:
+#     js:
 #       runs-on: native
-#       uses: https://github.com/larry0x/tools/.github/workflows/latex.yml@<commit>
+#       uses: https://github.com/larry0x/monorepo/.github/workflows/js.yml@<commit>
 #       with:
 #         runner: native
 #         install-nix: false
 
-name: LaTeX
+name: JavaScript
 
 on:
   workflow_call:
@@ -68,11 +68,11 @@ jobs:
           sh "$installer" --daemon --yes --no-channel-add --nix-extra-conf-file "$RUNNER_TEMP/nix.conf"
           echo /nix/var/nix/profiles/default/bin >> "$GITHUB_PATH"
 
-      - name: just fmt-check-latex
-        run: nix develop --command just fmt-check-latex
+      - name: just fmt-check-js
+        run: nix develop --command just fmt-check-js
 
-  lint:
-    name: Lint
+  lint-test:
+    name: Lint + Test
     runs-on: ${{ inputs.runner }}
     steps:
       - name: Checkout sources
@@ -101,5 +101,11 @@ jobs:
           sh "$installer" --daemon --yes --no-channel-add --nix-extra-conf-file "$RUNNER_TEMP/nix.conf"
           echo /nix/var/nix/profiles/default/bin >> "$GITHUB_PATH"
 
-      - name: just lint-latex
-        run: nix develop --command just lint-latex
+      - name: just install-js-deps
+        run: nix develop --command just install-js-deps
+
+      - name: just lint-js
+        run: nix develop --command just lint-js
+
+      - name: just test-js
+        run: nix develop --command just test-js
