@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members  = ["crates/*"]
+members  = ["projects/blobz"]
 
 [workspace.dependencies]
 blake3     = { version = "1", default-features = false }
