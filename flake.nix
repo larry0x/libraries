@@ -24,7 +24,7 @@
     {
       # The functions other repositories call to take files from this one. The
       # shared files are the ones at the root, which this repository uses too.
-      lib = import ./tools/lib.nix {
+      lib = import ./projects/tools/lib.nix {
         root = self.outPath;
         rev = self.rev or null;
       };
